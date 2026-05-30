@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGINT-MX // Sistema de Inteligencia de Seguridad Nacional</title>
+<link rel="stylesheet" href="/static/css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark">⬡</div>
+    <div class="header-title">
+      <span class="sys-label">SISTEMA DE INTELIGENCIA</span>
+      <h1>SIGINT<span class="accent">-MX</span></h1>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="status-bar">
+      <span class="dot pulse"></span>
+      <span id="status-text">INICIALIZANDO...</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="clock-block">
+      <div id="clock" class="clock">--:--:--</div>
+      <div id="date-display" class="date-disp">--/--/----</div>
+    </div>
+    <button class="btn-refresh" id="btn-refresh" title="Actualizar datos">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+      ACTUALIZAR
+    </button>
+  </div>
+</header>
+
+<!-- CLASSIFICATION BAR -->
+<div class="classif-bar">
+  <span>// CLASIFICACIÓN: USO INTERNO // MONITOREO CONTINUO //</span>
+  <span id="last-update-bar">ÚLTIMA ACTUALIZACIÓN: --</span>
+  <span>// FUENTES: GDELT + RSS // MÉXICO //</span>
+</div>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="dashboard">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+    DASHBOARD
+  </button>
+  <button class="tab-btn" data-tab="noticias">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 10h16M4 14h8M4 18h8"></path></svg>
+    NOTICIAS
+  </button>
+  <button class="tab-btn tab-cni" data-tab="cni">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    CNI <span class="cni-badge" id="cni-badge">0</span>
+  </button>
+  <button class="tab-btn" data-tab="fuentes">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"></path></svg>
+    FUENTES
+  </button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<section id="tab-dashboard" class="tab-pane active">
+  <div class="dash-grid">
+
+    <!-- Risk Ranking -->
+    <div class="panel panel-wide">
+      <div class="panel-header">
+        <span class="panel-icon">▲</span>
+        RANKING DE RIESGOS NACIONALES
+        <span class="panel-tag">TIEMPO REAL</span>
+      </div>
+      <div class="panel-body" id="risk-ranking">
+        <div class="loading-block">
+          <div class="spinner"></div>
+          <span>Calculando índices de riesgo...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="panel panel-stat">
+      <div class="panel-header"><span class="panel-icon">◈</span> ARTÍCULOS MONITOREADOS</div>
+      <div class="panel-body stat-body">
+        <div class="big-stat" id="stat-total">--</div>
+        <div class="stat-sub">Total en base</div>
+      </div>
+    </div>
+    <div class="panel panel-stat">
+      <div class="panel-header"><span class="panel-icon">◈</span> INCIDENTES CRÍTICOS</div>
+      <div class="panel-body stat-body">
+        <div class="big-stat critical" id="stat-critical">--</div>
+        <div class="stat-sub">Impacto crítico</div>
+      </div>
+    </div>
+    <div class="panel panel-stat">
+      <div class="panel-header"><span class="panel-icon">◈</span> MENCIONES CNI</div>
+      <div class="panel-body stat-body">
+        <div class="big-stat accent" id="stat-cni">--</div>
+        <div class="stat-sub">Detectadas</div>
+      </div>
+    </div>
+
+    <!-- Radar chart visual -->
+    <div class="panel panel-medium">
+      <div class="panel-header"><span class="panel-icon">◉</span> MAPA DE VECTORES DE AMENAZA</div>
+      <div class="panel-body">
+        <canvas id="threat-canvas" width="400" height="280"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent critical -->
+    <div class="panel panel-medium">
+      <div class="panel-header"><span class="panel-icon">!</span> ALERTAS RECIENTES</div>
+      <div class="panel-body" id="recent-alerts">
+        <div class="loading-block"><div class="spinner"></div><span>Cargando...</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════ NOTICIAS ══════════════ -->
+<section id="tab-noticias" class="tab-pane">
+  <div class="news-controls">
+    <div class="search-wrap">
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="search-input" class="search-input" placeholder="BUSCAR EN INTELIGENCIA SIGNALS..." autocomplete="off">
+    </div>
+    <div class="filters">
+      <select id="filter-cat" class="filter-select">
+        <option value="">TODAS LAS CATEGORÍAS</option>
+        <option value="Crimen Organizado">Crimen Organizado</option>
+        <option value="Violencia Política">Violencia Política</option>
+        <option value="Seguridad Fronteriza">Seguridad Fronteriza</option>
+        <option value="Ciberseguridad">Ciberseguridad</option>
+        <option value="Diplomacia EUA-México">Diplomacia EUA-México</option>
+        <option value="Economía &amp; Seguridad">Economía &amp; Seguridad</option>
+      </select>
+      <select id="filter-impact" class="filter-select">
+        <option value="">TODOS LOS IMPACTOS</option>
+        <option value="CRÍTICO">⬛ CRÍTICO</option>
+        <option value="ALTO">🔴 ALTO</option>
+        <option value="MEDIO">🟡 MEDIO</option>
+        <option value="BAJO">🟢 BAJO</option>
+      </select>
+      <select id="filter-source" class="filter-select">
+        <option value="">TODAS LAS FUENTES</option>
+        <option value="El Universal">El Universal</option>
+        <option value="Proceso">Proceso</option>
+        <option value="Animal Político">Animal Político</option>
+        <option value="La Jornada">La Jornada</option>
+        <option value="Milenio">Milenio</option>
+        <option value="GDELT">GDELT</option>
+      </select>
+      <button class="btn-apply" id="btn-search">FILTRAR</button>
+    </div>
+  </div>
+  <div class="news-meta" id="news-meta"><span>Cargando señales...</span></div>
+  <div id="news-list" class="news-list">
+    <div class="loading-block"><div class="spinner"></div><span>Interceptando feeds...</span></div>
+  </div>
+  <div class="pagination" id="pagination"></div>
+</section>
+
+<!-- ══════════════ CNI ══════════════ -->
+<section id="tab-cni" class="tab-pane">
+  <div class="cni-header-block">
+    <div class="cni-logo">
+      <div class="cni-eye">
+        <div class="cni-pupil"></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="cni-title">CENTRO NACIONAL DE INTELIGENCIA</h2>
+      <p class="cni-subtitle">Detección automática de menciones en medios de comunicación nacionales e internacionales</p>
+    </div>
+  </div>
+  <div class="cni-stats-row" id="cni-stats">
+    <div class="cni-stat-card">
+      <div class="cni-stat-num" id="cni-total">--</div>
+      <div class="cni-stat-label">MENCIONES DETECTADAS</div>
+    </div>
+    <div class="cni-stat-card">
+      <div class="cni-stat-num" id="cni-sources">--</div>
+      <div class="cni-stat-label">MEDIOS INVOLUCRADOS</div>
+    </div>
+    <div class="cni-stat-card">
+      <div class="cni-stat-num" id="cni-last">--</div>
+      <div class="cni-stat-label">ÚLTIMA MENCIÓN</div>
+    </div>
+  </div>
+  <div class="cni-alert-banner" id="cni-alert-banner" style="display:none">
+    <span class="blink">⚠</span>
+    <span id="cni-alert-text"></span>
+  </div>
+  <div id="cni-list" class="cni-list">
+    <div class="loading-block"><div class="spinner"></div><span>Escaneando menciones CNI...</span></div>
+  </div>
+</section>
+
+<!-- ══════════════ FUENTES ══════════════ -->
+<section id="tab-fuentes" class="tab-pane">
+  <div class="panel">
+    <div class="panel-header"><span class="panel-icon">◈</span> RED DE FUENTES MONITOREADAS</div>
+    <div class="panel-body">
+      <div id="sources-grid" class="sources-grid">
+        <div class="loading-block"><div class="spinner"></div><span>Verificando conexiones...</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-header"><span class="panel-icon">◈</span> ARQUITECTURA DEL SISTEMA</div>
+    <div class="panel-body">
+      <div class="arch-diagram">
+        <div class="arch-node">
+          <div class="arch-icon">📡</div>
+          <div class="arch-label">RSS FEEDS</div>
+          <div class="arch-sub">El Universal • Proceso • Animal Político<br>La Jornada • Excélsior • Milenio</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <div class="arch-icon">🌐</div>
+          <div class="arch-label">GDELT API</div>
+          <div class="arch-sub">Global Database of Events<br>Language and Tone</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node arch-main">
+          <div class="arch-icon">⚙</div>
+          <div class="arch-label">SIGINT-MX ENGINE</div>
+          <div class="arch-sub">Análisis NLP • Scoring de riesgo<br>Detección CNI • Clasificación</div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-node">
+          <div class="arch-icon">🖥</div>
+          <div class="arch-label">DASHBOARD</div>
+          <div class="arch-sub">Actualización cada 60 min<br>Alertas en tiempo real</div>
+        </div>
+      </div>
+      <div class="tech-tags">
+        <span class="tech-tag">Python 3</span>
+        <span class="tech-tag">Flask</span>
+        <span class="tech-tag">APScheduler</span>
+        <span class="tech-tag">feedparser</span>
+        <span class="tech-tag">GDELT v2</span>
+        <span class="tech-tag">CORS Proxy</span>
+        <span class="tech-tag">Vanilla JS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <span>SIGINT-MX // USO INTERNO // MONITOREO DE SEGURIDAD NACIONAL</span>
+  <span id="next-update">Próxima actualización: --</span>
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
